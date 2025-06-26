@@ -2,7 +2,7 @@
 
 julia_version = "1.11.5"
 manifest_format = "2.0"
-project_hash = "24d645f3bf8179ff5cb251c167c8216e5afd757c"
+project_hash = "66f2b34d684e56299e690a1e594ad0dfb4a07995"
 
 [[deps.Artifacts]]
 uuid = "56f22d72-fd6d-98f1-02f0-08ddc0907c33"
@@ -26,6 +26,11 @@ version = "1.11.0"
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "Libdl"]
 uuid = "4536629a-c528-5b80-bd46-f80d51c5b363"
 version = "0.3.27+1"
+
+[[deps.Pinching4Model]]
+path = "/Users/crismoen/.julia/dev/Pinching4Model"
+uuid = "ec1a422f-4e5c-49d2-8d10-a9864177de89"
+version = "0.1.0"
 
 [[deps.Statistics]]
 deps = ["LinearAlgebra"]

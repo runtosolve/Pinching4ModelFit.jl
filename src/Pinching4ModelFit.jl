@@ -1,6 +1,6 @@
 module Pinching4ModelFit
 
-using Statistics
+using Statistics, Pinching4Model
 
 function define_cyclic_loops(Disp, Force)
 
@@ -82,6 +82,178 @@ function calculate_energy(Δ, F)
     return E
 
 end
+
+
+
+
+
+
+function P4_objective_function(x, p)
+
+    E_test_loops, d, dmgtype, backbone, loop_indices = p
+
+
+    #map backbone 
+    strain1p = backbone.strain[1]
+    strain2p = backbone.strain[2]
+    strain3p = backbone.strain[3]
+    strain4p = backbone.strain[4]
+    strain1n = -strain1p
+    strain2n = -strain2p
+    strain3n = -strain3p
+    strain4n = -strain4p
+
+    stress1p = backbone.stress[1]
+    stress2p = backbone.stress[2]
+    stress3p = backbone.stress[3]
+    stress4p = backbone.stress[4]
+    stress1n = -stress1p
+    stress2n = -stress2p
+    stress3n = -stress3p
+    stress4n = -stress4p
+
+    #map dependent variables that will be solved for 
+    rDispP,
+    rForceP,
+    uForceP,
+    rDispN,
+    rForceN,
+    uForceN,
+
+
+    gammaK1,
+    gammaK2,
+    gammaK3,
+    gammaK4,
+    gammaKLimit,
+
+    gammaD1,
+    gammaD2,
+    gammaD3,
+    gammaD4,
+    gammaDLimit,
+
+    gammaF1,
+    gammaF2,
+    gammaF3,
+    gammaF4,
+    gammaFLimit,
+
+    gE = x
+
+    #define P4 inputs 
+    inputs = Pinching4Model.Inputs(
+        d,
+        dmgtype,
+
+
+        strain1p,
+        strain2p,
+        strain3p,
+        strain4p,
+        strain1n,
+        strain2n,
+        strain3n,
+        strain4n,
+
+        stress1p,
+        stress2p,
+        stress3p,
+        stress4p,
+        stress1n,
+        stress2n,
+        stress3n,
+        stress4n,
+
+
+        rDispP,
+        rForceP,
+        uForceP,
+        rDispN,
+        rForceN,
+        uForceN,
+
+
+        gammaK1,
+        gammaK2,
+        gammaK3,
+        gammaK4,
+        gammaKLimit,
+
+        gammaD1,
+        gammaD2,
+        gammaD3,
+        gammaD4,
+        gammaDLimit,
+
+        gammaF1,
+        gammaF2,
+        gammaF3,
+        gammaF4,
+        gammaFLimit,
+
+        gE
+    )
+
+    #P4 response
+    F_P4 = Pinching4Model.response(inputs)
+
+    #P4 loops
+    P4_loops = get_loops_from_indices(loop_indices, d, F_P4)
+
+    #P4 energy per loop 
+    E_P4_loops = Pinching4ModelFit.calculate_energy_per_loop(P4_loops)
+
+    #SSE 
+    E_diff = (E_test_loops .- E_P4_loops).^2
+    SSE = sqrt(sum(E_diff))
+
+    # println(SSE)
+
+    return SSE 
+
+end
+
+
+
+function get_loop_indices(loops)
+
+    num_points_per_loop = [length(loops[i].F) for i in eachindex(loops)]
+
+    loop_index_sums = cumsum(num_points_per_loop)
+
+    sum(num_points_per_loop)
+
+    loop_indices = []
+    for i in eachindex(loops)
+
+        if i == 1
+            loop_index = 1:loop_index_sums[i]
+        else
+            loop_index = loop_index_sums[i-1]+1:loop_index_sums[i]
+        end
+
+        push!(loop_indices, loop_index)
+
+    end
+
+    return loop_indices
+
+end
+
+
+function get_loops_from_indices(loop_indices, Δ, F)
+
+    loops = []
+    for i in eachindex(loop_indices)
+        loop = (Δ = Δ[loop_indices[i]], F = F[loop_indices[i]])
+        push!(loops, loop)
+    end
+
+    return loops
+
+end
+
 
 
 end # module Pinching4ModelFit
