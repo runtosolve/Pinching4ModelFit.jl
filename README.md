@@ -15,8 +15,8 @@ write_parameters("parameters.csv", fit)
 
 ## Method
 
-The method is the "float-backbone, two-stage" calibration that Zubayer Yeaser developed at RunToSolve for cyclic tests
-of steel deck connections, where it was run over 75 fastener tests.
+The method is a "float-backbone, two-stage" calibration developed at RunToSolve for cyclic tests of steel deck
+connections, where it was run over 75 fastener tests.
 
 1. **Backbone.** `cyclic_backbone(d, P)` takes the first-cycle envelope of the history and reduces each side to four
    points with the peak at point 2, keeping the area under the rising and under the softening branch. Pass
